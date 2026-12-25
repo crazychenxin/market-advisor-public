@@ -67,6 +67,43 @@
     .spark-box { min-width: 0; align-self: center; }
     .spark { display: block; max-width: 100%; }
 
+    .price-compare {
+      display: grid;
+      gap: 6px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+    .pc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .pc-label, .pc-tier {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .pc-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pc-pct {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+    .m-price {
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
     .pulse {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -365,6 +402,9 @@
   --down: #0d6b43;
   --down-bg: rgba(15, 123, 74, 0.09);
   --down-border: rgba(15, 123, 74, 0.24);
+  --warn: #7a4d09;
+  --warn-bg: rgba(156, 106, 22, 0.11);
+  --warn-border: rgba(156, 106, 22, 0.28);
   --chart-line-1: #1f5587;
   --chart-line-2: #9c6a16;
   --chart-up: #c0352a;
@@ -405,6 +445,9 @@ body::before {
     --down: #6ce0b3;
     --down-bg: rgba(58, 196, 142, 0.15);
     --down-border: rgba(108, 224, 179, 0.32);
+    --warn: #f2c97d;
+    --warn-bg: rgba(240, 196, 116, 0.16);
+    --warn-border: rgba(242, 201, 125, 0.34);
     --chart-line-1: #7ec0ff;
     --chart-line-2: #f0c474;
     --chart-up: #f58678;
@@ -535,15 +578,43 @@ a:focus-visible { outline-color: var(--accent); }
 #h-day:checked ~ .pane-day, #h-week:checked ~ .pane-week { display: block; }
 .body-sections, .body-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .section-card, .body-stack .card { padding: 18px 20px; }
-.meter, .m-bar, .mb-bar { height: 5px; border-radius: 999px; background-color: var(--bg-subtle); overflow: hidden; }
-.meter-fill, .m-bar i, .mb-bar i { display: block; height: 100%; border-radius: inherit; background-color: var(--chart-line-1); }
-.meter-fill.tier-peak, .m-bar i.tier-peak, .mb-bar i.tier-peak { background-color: var(--chart-up); }
-.meter-fill.tier-low, .m-bar i.tier-low, .mb-bar i.tier-low { background-color: var(--chart-down); }
+.meter, .m-bar, .mb-bar, .pc-bar { height: 5px; border-radius: 999px; background-color: var(--bg-subtle); overflow: hidden; }
+.meter-fill, .m-bar i, .mb-bar i, .pc-bar i { display: block; height: 100%; border-radius: inherit; background-color: var(--chart-line-1); }
+.meter-fill.tier-peak, .m-bar i.tier-peak, .mb-bar i.tier-peak, .pc-bar i.tier-peak { background-color: var(--chart-up); }
+.meter-fill.tier-low, .m-bar i.tier-low, .mb-bar i.tier-low, .pc-bar i.tier-low { background-color: var(--chart-down); }
+.pc-bar i.tier-neutral { background-color: var(--border-strong); }
 
-:is(.rank-tag, .m-badge, .mb-badge, .trend-pill) {
+:is(.rank-tag, .m-badge, .mb-badge, .trend-pill, .rel-tag) {
   border: 1px solid var(--badge-border, var(--border-subtle));
   background-color: var(--badge-bg, var(--bg-subtle));
   color: var(--badge-text, var(--text-secondary));
+}
+.rel-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.rel-tag:is(.rel-diverge-up, .rel-share-lead) {
+  --badge-bg: var(--warn-bg);
+  --badge-border: var(--warn-border);
+  --badge-text: var(--warn);
+}
+.rel-tag:is(.rel-diverge-down, .rel-price-lead) {
+  --badge-bg: var(--accent-soft-bg);
+  --badge-border: var(--accent-soft-border);
+  --badge-text: var(--accent);
+}
+.rel-tag.rel-both-high {
+  --badge-bg: var(--up-bg);
+  --badge-border: var(--up-border);
+  --badge-text: var(--up);
+}
+.rel-tag.rel-both-low {
+  --badge-bg: var(--down-bg);
+  --badge-border: var(--down-border);
+  --badge-text: var(--down);
 }
 :is(.rank-tag, .m-badge, .mb-badge).tier-peak, .trend-pill.is-up {
   --badge-bg: var(--up-bg);
@@ -645,7 +716,7 @@ footer {
           <h1 id="hero-title">宽基 ETF <em>份额分位观察</em></h1>
         </div>
 
-        <p class="takeaway">近 3 月份额分位与长期分位相比，科创50高0.7 个百分点，创业板指持平，沪深300高64.0 个百分点。科创50、创业板指、沪深300当日份额增加，近 5 个观察日净增加。</p>
+        <p class="takeaway">近 3 月份额分位与长期分位相比，科创50高0.7 个百分点，创业板指持平，沪深300高52.5 个百分点。科创50、创业板指、沪深300当日份额增加，近 5 个观察日净增加。 长期对照同期指数价格分位，科创50为 59.7%（份高于价），创业板指为 49.9%（份高于价），沪深300为 43.2%（价份接近）。</p>
         <div class="panel">
           <input class="sr-only" type="radio" name="horizon" id="h-short">
 <input class="sr-only" type="radio" name="horizon" id="h-mid">
@@ -653,10 +724,10 @@ footer {
           <div class="panel-head">
             <div class="panel-title-group">
               <div class="panel-title-row">
-                <h2>三板块份额历史分位</h2>
-                <span class="scope-badge">板块样本汇总</span>
+                <h2>三板块份额与价格分位</h2>
+                <span class="scope-badge">折算复权 · 板块样本汇总</span>
               </div>
-              <p class="panel-sub">100% 表示样本 ETF 总份额达到所选周期最高或并列最高。切换周期可对照。</p>
+              <p class="panel-sub">100% 表示样本 ETF 总份额达到所选周期最高或并列最高；下方并列同期指数价格分位以区分资金水位与行情位置。</p>
             </div>
             <div class="seg" role="group" aria-label="观察周期切换"><label for="h-short">近 3 月</label><label for="h-mid">近 1 年</label><label for="h-long">长期</label></div>
           </div>
@@ -677,6 +748,17 @@ footer {
           <div class="spark-box"><svg class="spark" viewBox="0 0 112 34" width="112" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="sp-short-0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9380" stop-opacity="0.34"/><stop offset="100%" stop-color="#ff9380" stop-opacity="0.02"/></linearGradient></defs><path d="M4 30 L8 29 L12 28 L16 27 L19 26 L23 25 L27 24 L31 22 L35 21 L39 20 L43 17 L46 16 L50 16 L54 16 L58 16 L62 16 L66 14 L69 14 L73 12 L77 12 L81 12 L85 11 L89 10 L93 9 L96 8 L100 6 L104 5 L108 4 L108 33 L4 33 Z" fill="url(#sp-short-0)"/><path d="M4 30 L8 29 L12 28 L16 27 L19 26 L23 25 L27 24 L31 22 L35 21 L39 20 L43 17 L46 16 L50 16 L54 16 L58 16 L62 16 L66 14 L69 14 L73 12 L77 12 L81 12 L85 11 L89 10 L93 9 L96 8 L100 6 L104 5 L108 4" fill="none" stroke="#ff9380" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="4" r="2.8" fill="#ff9380" stroke="#091f3d" stroke-width="1.2"/></svg></div>
         </div>
         <div class="meter" aria-hidden="true"><span class="meter-fill tier-peak" style="width:100.0%"></span></div>
+        <div class="price-compare">
+          <div class="pc-head">
+            <span class="pc-label">同期指数价格分位</span>
+            <span class="rel-tag rel-diverge-up">价低份高</span>
+          </div>
+          <div class="pc-row">
+            <strong class="pc-pct num">28.3%</strong>
+            <span class="pc-tier">中低位</span>
+          </div>
+          <div class="pc-bar" aria-hidden="true"><i class="tier-low" style="width:28.3%"></i></div>
+        </div>
         <div class="pulse">
           <div>
             <span class="pulse-label">当日变化</span>
@@ -704,6 +786,17 @@ footer {
           <div class="spark-box"><svg class="spark" viewBox="0 0 112 34" width="112" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="sp-short-1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9380" stop-opacity="0.34"/><stop offset="100%" stop-color="#ff9380" stop-opacity="0.02"/></linearGradient></defs><path d="M4 30 L8 29 L12 29 L16 28 L19 27 L23 26 L27 25 L31 22 L35 21 L39 20 L43 17 L46 16 L50 16 L54 16 L58 15 L62 13 L66 11 L69 10 L73 8 L77 8 L81 8 L85 7 L89 6 L93 5 L96 5 L100 5 L104 4 L108 4 L108 33 L4 33 Z" fill="url(#sp-short-1)"/><path d="M4 30 L8 29 L12 29 L16 28 L19 27 L23 26 L27 25 L31 22 L35 21 L39 20 L43 17 L46 16 L50 16 L54 16 L58 15 L62 13 L66 11 L69 10 L73 8 L77 8 L81 8 L85 7 L89 6 L93 5 L96 5 L100 5 L104 4 L108 4" fill="none" stroke="#ff9380" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="4" r="2.8" fill="#ff9380" stroke="#091f3d" stroke-width="1.2"/></svg></div>
         </div>
         <div class="meter" aria-hidden="true"><span class="meter-fill tier-peak" style="width:100.0%"></span></div>
+        <div class="price-compare">
+          <div class="pc-head">
+            <span class="pc-label">同期指数价格分位</span>
+            <span class="rel-tag rel-diverge-up">价低份高</span>
+          </div>
+          <div class="pc-row">
+            <strong class="pc-pct num">8.3%</strong>
+            <span class="pc-tier">低位</span>
+          </div>
+          <div class="pc-bar" aria-hidden="true"><i class="tier-low" style="width:8.3%"></i></div>
+        </div>
         <div class="pulse">
           <div>
             <span class="pulse-label">当日变化</span>
@@ -731,6 +824,17 @@ footer {
           <div class="spark-box"><svg class="spark" viewBox="0 0 112 34" width="112" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="sp-short-2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9380" stop-opacity="0.34"/><stop offset="100%" stop-color="#ff9380" stop-opacity="0.02"/></linearGradient></defs><path d="M4 30 L8 30 L12 30 L16 30 L19 28 L23 27 L27 26 L31 24 L35 22 L39 21 L43 17 L46 16 L50 16 L54 16 L58 16 L62 15 L66 10 L69 10 L73 9 L77 8 L81 8 L85 7 L89 7 L93 7 L96 7 L100 6 L104 5 L108 4 L108 33 L4 33 Z" fill="url(#sp-short-2)"/><path d="M4 30 L8 30 L12 30 L16 30 L19 28 L23 27 L27 26 L31 24 L35 22 L39 21 L43 17 L46 16 L50 16 L54 16 L58 16 L62 15 L66 10 L69 10 L73 9 L77 8 L81 8 L85 7 L89 7 L93 7 L96 7 L100 6 L104 5 L108 4" fill="none" stroke="#ff9380" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="4" r="2.8" fill="#ff9380" stroke="#091f3d" stroke-width="1.2"/></svg></div>
         </div>
         <div class="meter" aria-hidden="true"><span class="meter-fill tier-peak" style="width:100.0%"></span></div>
+        <div class="price-compare">
+          <div class="pc-head">
+            <span class="pc-label">同期指数价格分位</span>
+            <span class="rel-tag rel-diverge-up">价低份高</span>
+          </div>
+          <div class="pc-row">
+            <strong class="pc-pct num">6.7%</strong>
+            <span class="pc-tier">低位</span>
+          </div>
+          <div class="pc-bar" aria-hidden="true"><i class="tier-low" style="width:6.7%"></i></div>
+        </div>
         <div class="pulse">
           <div>
             <span class="pulse-label">当日变化</span>
@@ -758,6 +862,17 @@ footer {
           <div class="spark-box"><svg class="spark" viewBox="0 0 112 34" width="112" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="sp-mid-0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9380" stop-opacity="0.34"/><stop offset="100%" stop-color="#ff9380" stop-opacity="0.02"/></linearGradient></defs><path d="M4 19 L8 19 L12 19 L16 24 L19 24 L23 24 L27 25 L31 24 L35 24 L39 25 L43 27 L46 29 L50 29 L54 29 L58 30 L62 29 L66 26 L69 25 L73 25 L77 24 L81 24 L85 23 L89 20 L93 14 L96 13 L100 11 L104 8 L108 4 L108 33 L4 33 Z" fill="url(#sp-mid-0)"/><path d="M4 19 L8 19 L12 19 L16 24 L19 24 L23 24 L27 25 L31 24 L35 24 L39 25 L43 27 L46 29 L50 29 L54 29 L58 30 L62 29 L66 26 L69 25 L73 25 L77 24 L81 24 L85 23 L89 20 L93 14 L96 13 L100 11 L104 8 L108 4" fill="none" stroke="#ff9380" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="4" r="2.8" fill="#ff9380" stroke="#091f3d" stroke-width="1.2"/></svg></div>
         </div>
         <div class="meter" aria-hidden="true"><span class="meter-fill tier-peak" style="width:100.0%"></span></div>
+        <div class="price-compare">
+          <div class="pc-head">
+            <span class="pc-label">同期指数价格分位</span>
+            <span class="rel-tag rel-diverge-up">价低份高</span>
+          </div>
+          <div class="pc-row">
+            <strong class="pc-pct num">8.3%</strong>
+            <span class="pc-tier">低位</span>
+          </div>
+          <div class="pc-bar" aria-hidden="true"><i class="tier-low" style="width:8.3%"></i></div>
+        </div>
         <div class="pulse">
           <div>
             <span class="pulse-label">当日变化</span>
@@ -785,6 +900,17 @@ footer {
           <div class="spark-box"><svg class="spark" viewBox="0 0 112 34" width="112" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="sp-mid-1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9380" stop-opacity="0.34"/><stop offset="100%" stop-color="#ff9380" stop-opacity="0.02"/></linearGradient></defs><path d="M4 20 L8 20 L12 20 L16 24 L19 25 L23 25 L27 26 L31 27 L35 27 L39 28 L43 29 L46 29 L50 30 L54 30 L58 30 L62 29 L66 27 L69 26 L73 26 L77 25 L81 25 L85 25 L89 21 L93 15 L96 13 L100 7 L104 5 L108 4 L108 33 L4 33 Z" fill="url(#sp-mid-1)"/><path d="M4 20 L8 20 L12 20 L16 24 L19 25 L23 25 L27 26 L31 27 L35 27 L39 28 L43 29 L46 29 L50 30 L54 30 L58 30 L62 29 L66 27 L69 26 L73 26 L77 25 L81 25 L85 25 L89 21 L93 15 L96 13 L100 7 L104 5 L108 4" fill="none" stroke="#ff9380" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="4" r="2.8" fill="#ff9380" stroke="#091f3d" stroke-width="1.2"/></svg></div>
         </div>
         <div class="meter" aria-hidden="true"><span class="meter-fill tier-peak" style="width:100.0%"></span></div>
+        <div class="price-compare">
+          <div class="pc-head">
+            <span class="pc-label">同期指数价格分位</span>
+            <span class="rel-tag rel-diverge-up">价低份高</span>
+          </div>
+          <div class="pc-row">
+            <strong class="pc-pct num">2.0%</strong>
+            <span class="pc-tier">低位</span>
+          </div>
+          <div class="pc-bar" aria-hidden="true"><i class="tier-low" style="width:2.0%"></i></div>
+        </div>
         <div class="pulse">
           <div>
             <span class="pulse-label">当日变化</span>
@@ -812,6 +938,17 @@ footer {
           <div class="spark-box"><svg class="spark" viewBox="0 0 112 34" width="112" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="sp-mid-2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#79c8ff" stop-opacity="0.34"/><stop offset="100%" stop-color="#79c8ff" stop-opacity="0.02"/></linearGradient></defs><path d="M4 4 L8 4 L12 4 L16 11 L19 20 L23 20 L27 21 L31 20 L35 20 L39 21 L43 22 L46 24 L50 25 L54 26 L58 30 L62 30 L66 29 L69 28 L73 29 L77 29 L81 29 L85 28 L89 27 L93 22 L96 21 L100 18 L104 17 L108 15 L108 33 L4 33 Z" fill="url(#sp-mid-2)"/><path d="M4 4 L8 4 L12 4 L16 11 L19 20 L23 20 L27 21 L31 20 L35 20 L39 21 L43 22 L46 24 L50 25 L54 26 L58 30 L62 30 L66 29 L69 28 L73 29 L77 29 L81 29 L85 28 L89 27 L93 22 L96 21 L100 18 L104 17 L108 15" fill="none" stroke="#79c8ff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="15" r="2.8" fill="#79c8ff" stroke="#091f3d" stroke-width="1.2"/></svg></div>
         </div>
         <div class="meter" aria-hidden="true"><span class="meter-fill tier-high" style="width:87.7%"></span></div>
+        <div class="price-compare">
+          <div class="pc-head">
+            <span class="pc-label">同期指数价格分位</span>
+            <span class="rel-tag rel-diverge-up">价低份高</span>
+          </div>
+          <div class="pc-row">
+            <strong class="pc-pct num">1.6%</strong>
+            <span class="pc-tier">低位</span>
+          </div>
+          <div class="pc-bar" aria-hidden="true"><i class="tier-low" style="width:1.6%"></i></div>
+        </div>
         <div class="pulse">
           <div>
             <span class="pulse-label">当日变化</span>
@@ -839,6 +976,17 @@ footer {
           <div class="spark-box"><svg class="spark" viewBox="0 0 112 34" width="112" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="sp-long-0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9380" stop-opacity="0.34"/><stop offset="100%" stop-color="#ff9380" stop-opacity="0.02"/></linearGradient></defs><path d="M4 14 L8 12 L12 12 L16 14 L19 13 L23 12 L27 11 L31 10 L35 6 L39 9 L43 11 L46 15 L50 14 L54 13 L58 12 L62 14 L66 21 L69 21 L73 19 L77 25 L81 25 L85 26 L89 30 L93 29 L96 26 L100 23 L104 14 L108 4 L108 33 L4 33 Z" fill="url(#sp-long-0)"/><path d="M4 14 L8 12 L12 12 L16 14 L19 13 L23 12 L27 11 L31 10 L35 6 L39 9 L43 11 L46 15 L50 14 L54 13 L58 12 L62 14 L66 21 L69 21 L73 19 L77 25 L81 25 L85 26 L89 30 L93 29 L96 26 L100 23 L104 14 L108 4" fill="none" stroke="#ff9380" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="4" r="2.8" fill="#ff9380" stroke="#091f3d" stroke-width="1.2"/></svg></div>
         </div>
         <div class="meter" aria-hidden="true"><span class="meter-fill tier-peak" style="width:99.3%"></span></div>
+        <div class="price-compare">
+          <div class="pc-head">
+            <span class="pc-label">同期指数价格分位</span>
+            <span class="rel-tag rel-share-lead">份高于价</span>
+          </div>
+          <div class="pc-row">
+            <strong class="pc-pct num">59.7%</strong>
+            <span class="pc-tier">中高位</span>
+          </div>
+          <div class="pc-bar" aria-hidden="true"><i class="tier-mid" style="width:59.7%"></i></div>
+        </div>
         <div class="pulse">
           <div>
             <span class="pulse-label">当日变化</span>
@@ -863,9 +1011,20 @@ footer {
             <div class="pct num">100.0<small>%</small></div>
             <div class="pct-cap">ETF 总份额分位</div>
           </div>
-          <div class="spark-box"><svg class="spark" viewBox="0 0 112 34" width="112" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="sp-long-1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9380" stop-opacity="0.34"/><stop offset="100%" stop-color="#ff9380" stop-opacity="0.02"/></linearGradient></defs><path d="M4 26 L8 24 L12 20 L16 21 L19 21 L23 21 L27 20 L31 18 L35 14 L39 16 L43 15 L46 17 L50 16 L54 17 L58 18 L62 19 L66 19 L69 20 L73 20 L77 24 L81 27 L85 29 L89 30 L93 29 L96 26 L100 25 L104 13 L108 4 L108 33 L4 33 Z" fill="url(#sp-long-1)"/><path d="M4 26 L8 24 L12 20 L16 21 L19 21 L23 21 L27 20 L31 18 L35 14 L39 16 L43 15 L46 17 L50 16 L54 17 L58 18 L62 19 L66 19 L69 20 L73 20 L77 24 L81 27 L85 29 L89 30 L93 29 L96 26 L100 25 L104 13 L108 4" fill="none" stroke="#ff9380" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="4" r="2.8" fill="#ff9380" stroke="#091f3d" stroke-width="1.2"/></svg></div>
+          <div class="spark-box"><svg class="spark" viewBox="0 0 112 34" width="112" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="sp-long-1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff9380" stop-opacity="0.34"/><stop offset="100%" stop-color="#ff9380" stop-opacity="0.02"/></linearGradient></defs><path d="M4 25 L8 23 L12 18 L16 20 L19 20 L23 19 L27 18 L31 16 L35 13 L39 14 L43 14 L46 15 L50 14 L54 15 L58 16 L62 18 L66 19 L69 20 L73 20 L77 24 L81 27 L85 29 L89 30 L93 29 L96 26 L100 25 L104 13 L108 4 L108 33 L4 33 Z" fill="url(#sp-long-1)"/><path d="M4 25 L8 23 L12 18 L16 20 L19 20 L23 19 L27 18 L31 16 L35 13 L39 14 L43 14 L46 15 L50 14 L54 15 L58 16 L62 18 L66 19 L69 20 L73 20 L77 24 L81 27 L85 29 L89 30 L93 29 L96 26 L100 25 L104 13 L108 4" fill="none" stroke="#ff9380" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="4" r="2.8" fill="#ff9380" stroke="#091f3d" stroke-width="1.2"/></svg></div>
         </div>
         <div class="meter" aria-hidden="true"><span class="meter-fill tier-peak" style="width:100.0%"></span></div>
+        <div class="price-compare">
+          <div class="pc-head">
+            <span class="pc-label">同期指数价格分位</span>
+            <span class="rel-tag rel-share-lead">份高于价</span>
+          </div>
+          <div class="pc-row">
+            <strong class="pc-pct num">49.9%</strong>
+            <span class="pc-tier">中低位</span>
+          </div>
+          <div class="pc-bar" aria-hidden="true"><i class="tier-low" style="width:49.9%"></i></div>
+        </div>
         <div class="pulse">
           <div>
             <span class="pulse-label">当日变化</span>
@@ -887,12 +1046,23 @@ footer {
         </div>
         <div class="kpi-row">
           <div class="pct-block">
-            <div class="pct num">36.0<small>%</small></div>
+            <div class="pct num">47.5<small>%</small></div>
             <div class="pct-cap">ETF 总份额分位</div>
           </div>
-          <div class="spark-box"><svg class="spark" viewBox="0 0 112 34" width="112" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="sp-long-2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6be0b8" stop-opacity="0.34"/><stop offset="100%" stop-color="#6be0b8" stop-opacity="0.02"/></linearGradient></defs><path d="M4 26 L8 25 L12 16 L16 14 L19 14 L23 13 L27 8 L31 4 L35 8 L39 9 L43 9 L46 10 L50 7 L54 7 L58 8 L62 8 L66 8 L69 8 L73 8 L77 18 L81 22 L85 23 L89 26 L93 30 L96 29 L100 29 L104 23 L108 18 L108 33 L4 33 Z" fill="url(#sp-long-2)"/><path d="M4 26 L8 25 L12 16 L16 14 L19 14 L23 13 L27 8 L31 4 L35 8 L39 9 L43 9 L46 10 L50 7 L54 7 L58 8 L62 8 L66 8 L69 8 L73 8 L77 18 L81 22 L85 23 L89 26 L93 30 L96 29 L100 29 L104 23 L108 18" fill="none" stroke="#6be0b8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="18" r="2.8" fill="#6be0b8" stroke="#091f3d" stroke-width="1.2"/></svg></div>
+          <div class="spark-box"><svg class="spark" viewBox="0 0 112 34" width="112" height="34" aria-hidden="true" focusable="false"><defs><linearGradient id="sp-long-2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6be0b8" stop-opacity="0.34"/><stop offset="100%" stop-color="#6be0b8" stop-opacity="0.02"/></linearGradient></defs><path d="M4 27 L8 26 L12 18 L16 17 L19 17 L23 16 L27 11 L31 8 L35 6 L39 7 L43 6 L46 7 L50 4 L54 4 L58 5 L62 5 L66 5 L69 6 L73 6 L77 17 L81 21 L85 22 L89 26 L93 30 L96 29 L100 29 L104 22 L108 16 L108 33 L4 33 Z" fill="url(#sp-long-2)"/><path d="M4 27 L8 26 L12 18 L16 17 L19 17 L23 16 L27 11 L31 8 L35 6 L39 7 L43 6 L46 7 L50 4 L54 4 L58 5 L62 5 L66 5 L69 6 L73 6 L77 17 L81 21 L85 22 L89 26 L93 30 L96 29 L100 29 L104 22 L108 16" fill="none" stroke="#6be0b8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><circle cx="108" cy="16" r="2.8" fill="#6be0b8" stroke="#091f3d" stroke-width="1.2"/></svg></div>
         </div>
-        <div class="meter" aria-hidden="true"><span class="meter-fill tier-low" style="width:36.0%"></span></div>
+        <div class="meter" aria-hidden="true"><span class="meter-fill tier-low" style="width:47.5%"></span></div>
+        <div class="price-compare">
+          <div class="pc-head">
+            <span class="pc-label">同期指数价格分位</span>
+            <span class="rel-tag rel-balanced">价份接近</span>
+          </div>
+          <div class="pc-row">
+            <strong class="pc-pct num">43.2%</strong>
+            <span class="pc-tier">中低位</span>
+          </div>
+          <div class="pc-bar" aria-hidden="true"><i class="tier-low" style="width:43.2%"></i></div>
+        </div>
         <div class="pulse">
           <div>
             <span class="pulse-label">当日变化</span>
@@ -906,7 +1076,7 @@ footer {
       </article></div></div>
 
           <div class="panel-foot">
-            <span>百分比反映全市场样本份额的历史排名。</span>
+            <span>份额分位反映申赎存量水位，指数价格分位反映行情相对位置，两者同窗对照。</span>
             <a class="brief-cta" href="briefing.html">查看当期收盘简报 →</a>
           </div>
         </div>
@@ -933,23 +1103,23 @@ footer {
             <tbody>
               <tr>
       <th scope="row">科创50</th>
-      <td class="col-val" data-label="近 3 月"><div class="m-cell"><strong class="num">100.0%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:100.0%"></i></div></td>
-      <td class="col-val" data-label="近 1 年"><div class="m-cell"><strong class="num">100.0%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:100.0%"></i></div></td>
-      <td class="col-val" data-label="长期"><div class="m-cell"><strong class="num">99.3%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:99.3%"></i></div></td>
+      <td class="col-val" data-label="近 3 月"><div class="m-cell"><strong class="num">100.0%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:100.0%"></i></div><div class="m-price num">指数 28.3%</div></td>
+      <td class="col-val" data-label="近 1 年"><div class="m-cell"><strong class="num">100.0%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:100.0%"></i></div><div class="m-price num">指数 8.3%</div></td>
+      <td class="col-val" data-label="长期"><div class="m-cell"><strong class="num">99.3%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:99.3%"></i></div><div class="m-price num">指数 59.7%</div></td>
       <td class="col-trend"><span class="trend-pill is-up"><i aria-hidden="true">↑</i>净增加</span></td>
     </tr>
 <tr>
       <th scope="row">创业板指</th>
-      <td class="col-val" data-label="近 3 月"><div class="m-cell"><strong class="num">100.0%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:100.0%"></i></div></td>
-      <td class="col-val" data-label="近 1 年"><div class="m-cell"><strong class="num">100.0%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:100.0%"></i></div></td>
-      <td class="col-val" data-label="长期"><div class="m-cell"><strong class="num">100.0%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:100.0%"></i></div></td>
+      <td class="col-val" data-label="近 3 月"><div class="m-cell"><strong class="num">100.0%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:100.0%"></i></div><div class="m-price num">指数 8.3%</div></td>
+      <td class="col-val" data-label="近 1 年"><div class="m-cell"><strong class="num">100.0%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:100.0%"></i></div><div class="m-price num">指数 2.0%</div></td>
+      <td class="col-val" data-label="长期"><div class="m-cell"><strong class="num">100.0%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:100.0%"></i></div><div class="m-price num">指数 49.9%</div></td>
       <td class="col-trend"><span class="trend-pill is-up"><i aria-hidden="true">↑</i>净增加</span></td>
     </tr>
 <tr>
       <th scope="row">沪深300</th>
-      <td class="col-val" data-label="近 3 月"><div class="m-cell"><strong class="num">100.0%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:100.0%"></i></div></td>
-      <td class="col-val" data-label="近 1 年"><div class="m-cell"><strong class="num">87.7%</strong><span class="m-badge tier-high">高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-high" style="width:87.7%"></i></div></td>
-      <td class="col-val" data-label="长期"><div class="m-cell"><strong class="num">36.0%</strong><span class="m-badge tier-low">中低位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-low" style="width:36.0%"></i></div></td>
+      <td class="col-val" data-label="近 3 月"><div class="m-cell"><strong class="num">100.0%</strong><span class="m-badge tier-peak">极高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-peak" style="width:100.0%"></i></div><div class="m-price num">指数 6.7%</div></td>
+      <td class="col-val" data-label="近 1 年"><div class="m-cell"><strong class="num">87.7%</strong><span class="m-badge tier-high">高位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-high" style="width:87.7%"></i></div><div class="m-price num">指数 1.6%</div></td>
+      <td class="col-val" data-label="长期"><div class="m-cell"><strong class="num">47.5%</strong><span class="m-badge tier-low">中低位</span></div><div class="m-bar" aria-hidden="true"><i class="tier-low" style="width:47.5%"></i></div><div class="m-price num">指数 43.2%</div></td>
       <td class="col-trend"><span class="trend-pill is-up"><i aria-hidden="true">↑</i>净增加</span></td>
     </tr>
             </tbody>
@@ -961,19 +1131,19 @@ footer {
         <h2 id="guide-title" class="sr-only">观察说明</h2>
         <div class="guide-grid">
           <article class="guide-card">
-            <span class="guide-kicker">数据与统计</span>
-            <h3>公开披露的 ETF 份额</h3>
-            <p>资料取自交易所公开的基金份额及公开市场行情，按收盘日期整理。将各宽基方向的样本份额与其历史水平比较，以百分比呈现相对位置。</p>
+            <span class="guide-kicker">数据与复权</span>
+            <h3>折算复权与同窗对照</h3>
+            <p>资料取自交易所公开的基金份额及公开指数行情，按收盘日期整理。对历史发生过份额拆分或合并的样本按复权口径对齐，避免机械折算失真，并与同期指数价格分位并列对照。</p>
           </article>
           <article class="guide-card">
             <span class="guide-kicker">阅读方法</span>
-            <h3>兼看多周期与短期方向</h3>
-            <p>可按短期、近一年和长期三个维度交叉查看，并配合当日变化和近 5 个观察日的累计变化，更好区分阶段申赎波动与长期水位。</p>
+            <h3>区分份额水位与行情高低</h3>
+            <p>ETF 份额分位反映资金申赎累积的存量位置，并非指数涨跌本身。当指数价格处于中低位而份额处于高位（价低份高或份高于价）时，通常对应下跌阶段的逆势净申购；反之则对应上涨阶段的净赎回。</p>
           </article>
           <article class="guide-card">
             <span class="guide-kicker">使用边界</span>
-            <h3>全市场汇总，不推断单一主体</h3>
-            <p>展示结果基于收盘后全市场公开汇总份额统计，反映全体投资者综合申赎态势，不指向或推断任何特定机构买卖行为，不构成投资建议。</p>
+            <h3>全市场汇总，不预测涨跌</h3>
+            <p>展示结果基于收盘后全市场公开汇总份额统计，反映全体投资者综合申赎与资金温差，不指向或推断任何特定机构买卖行为，亦不作为短期涨跌预测，仅供参考，不构成投资建议。</p>
           </article>
         </div>
       </section>

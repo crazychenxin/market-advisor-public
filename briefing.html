@@ -64,6 +64,17 @@
     .mb-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .mb-badge { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 5px; }
     .mb-pct { font-size: 26px; font-weight: 700; letter-spacing: -.04em; line-height: 1.1; }
+    .mb-price {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+    }
+    .mb-price-val { color: var(--text-secondary); font-weight: 600; }
     .disclaimer { font-size: 13px; color: var(--text-muted); line-height: 1.75; }
     @media (max-width: 960px) {
       .rhythm-panel { grid-template-columns: minmax(0, 1fr); }
@@ -205,6 +216,9 @@
   --down: #0d6b43;
   --down-bg: rgba(15, 123, 74, 0.09);
   --down-border: rgba(15, 123, 74, 0.24);
+  --warn: #7a4d09;
+  --warn-bg: rgba(156, 106, 22, 0.11);
+  --warn-border: rgba(156, 106, 22, 0.28);
   --chart-line-1: #1f5587;
   --chart-line-2: #9c6a16;
   --chart-up: #c0352a;
@@ -245,6 +259,9 @@ body::before {
     --down: #6ce0b3;
     --down-bg: rgba(58, 196, 142, 0.15);
     --down-border: rgba(108, 224, 179, 0.32);
+    --warn: #f2c97d;
+    --warn-bg: rgba(240, 196, 116, 0.16);
+    --warn-border: rgba(242, 201, 125, 0.34);
     --chart-line-1: #7ec0ff;
     --chart-line-2: #f0c474;
     --chart-up: #f58678;
@@ -375,15 +392,43 @@ a:focus-visible { outline-color: var(--accent); }
 #h-day:checked ~ .pane-day, #h-week:checked ~ .pane-week { display: block; }
 .body-sections, .body-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .section-card, .body-stack .card { padding: 18px 20px; }
-.meter, .m-bar, .mb-bar { height: 5px; border-radius: 999px; background-color: var(--bg-subtle); overflow: hidden; }
-.meter-fill, .m-bar i, .mb-bar i { display: block; height: 100%; border-radius: inherit; background-color: var(--chart-line-1); }
-.meter-fill.tier-peak, .m-bar i.tier-peak, .mb-bar i.tier-peak { background-color: var(--chart-up); }
-.meter-fill.tier-low, .m-bar i.tier-low, .mb-bar i.tier-low { background-color: var(--chart-down); }
+.meter, .m-bar, .mb-bar, .pc-bar { height: 5px; border-radius: 999px; background-color: var(--bg-subtle); overflow: hidden; }
+.meter-fill, .m-bar i, .mb-bar i, .pc-bar i { display: block; height: 100%; border-radius: inherit; background-color: var(--chart-line-1); }
+.meter-fill.tier-peak, .m-bar i.tier-peak, .mb-bar i.tier-peak, .pc-bar i.tier-peak { background-color: var(--chart-up); }
+.meter-fill.tier-low, .m-bar i.tier-low, .mb-bar i.tier-low, .pc-bar i.tier-low { background-color: var(--chart-down); }
+.pc-bar i.tier-neutral { background-color: var(--border-strong); }
 
-:is(.rank-tag, .m-badge, .mb-badge, .trend-pill) {
+:is(.rank-tag, .m-badge, .mb-badge, .trend-pill, .rel-tag) {
   border: 1px solid var(--badge-border, var(--border-subtle));
   background-color: var(--badge-bg, var(--bg-subtle));
   color: var(--badge-text, var(--text-secondary));
+}
+.rel-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.rel-tag:is(.rel-diverge-up, .rel-share-lead) {
+  --badge-bg: var(--warn-bg);
+  --badge-border: var(--warn-border);
+  --badge-text: var(--warn);
+}
+.rel-tag:is(.rel-diverge-down, .rel-price-lead) {
+  --badge-bg: var(--accent-soft-bg);
+  --badge-border: var(--accent-soft-border);
+  --badge-text: var(--accent);
+}
+.rel-tag.rel-both-high {
+  --badge-bg: var(--up-bg);
+  --badge-border: var(--up-border);
+  --badge-text: var(--up);
+}
+.rel-tag.rel-both-low {
+  --badge-bg: var(--down-bg);
+  --badge-border: var(--down-border);
+  --badge-text: var(--down);
 }
 :is(.rank-tag, .m-badge, .mb-badge).tier-peak, .trend-pill.is-up {
   --badge-bg: var(--up-bg);
@@ -638,28 +683,40 @@ footer {
     <div class="wrap body-stack">
       <section class="card" aria-labelledby="board-link-title">
         <div class="sec-head">
-          <h2 id="board-link-title">三板块长期份额分位</h2>
+          <h2 id="board-link-title">三板块长期份额分位与价格对照</h2>
           <a href="index.html">查看完整多周期分位观察 →</a>
         </div>
-        <p class="disclaimer">分位截至 <time datetime="2026-12-24">2026-12-24</time>。100% 表示长期观察区间最高或并列最高。</p>
+        <p class="disclaimer">分位截至 <time datetime="2026-12-24">2026-12-24</time>。份额分位按历史折算复权对齐，100% 表示长期观察区间最高或并列最高；下方并列同期指数价格分位以区分资金水位与行情位置。</p>
         <div class="mini-boards">
           <div class="mini-board">
       <div class="mb-top"><strong>科创50</strong><span class="mb-badge tier-peak">极高位</span></div>
       <div class="mb-pct num">99.3<small>%</small></div>
       <div class="mb-bar" aria-hidden="true"><i class="tier-peak" style="width:99.3%"></i></div>
-      <div class="mb-sub">长期 ETF 总份额分位</div>
+      <div class="mb-sub">长期 ETF 总份额分位（复权）</div>
+      <div class="mb-price">
+        <span class="mb-price-val num">同期指数价格 59.7%</span>
+        <span class="rel-tag rel-share-lead">份高于价</span>
+      </div>
     </div>
 <div class="mini-board">
       <div class="mb-top"><strong>创业板指</strong><span class="mb-badge tier-peak">极高位</span></div>
       <div class="mb-pct num">100.0<small>%</small></div>
       <div class="mb-bar" aria-hidden="true"><i class="tier-peak" style="width:100.0%"></i></div>
-      <div class="mb-sub">长期 ETF 总份额分位</div>
+      <div class="mb-sub">长期 ETF 总份额分位（复权）</div>
+      <div class="mb-price">
+        <span class="mb-price-val num">同期指数价格 49.9%</span>
+        <span class="rel-tag rel-share-lead">份高于价</span>
+      </div>
     </div>
 <div class="mini-board">
       <div class="mb-top"><strong>沪深300</strong><span class="mb-badge tier-low">中低位</span></div>
-      <div class="mb-pct num">36.0<small>%</small></div>
-      <div class="mb-bar" aria-hidden="true"><i class="tier-low" style="width:36.0%"></i></div>
-      <div class="mb-sub">长期 ETF 总份额分位</div>
+      <div class="mb-pct num">47.5<small>%</small></div>
+      <div class="mb-bar" aria-hidden="true"><i class="tier-low" style="width:47.5%"></i></div>
+      <div class="mb-sub">长期 ETF 总份额分位（复权）</div>
+      <div class="mb-price">
+        <span class="mb-price-val num">同期指数价格 43.2%</span>
+        <span class="rel-tag rel-balanced">价份接近</span>
+      </div>
     </div>
         </div>
       </section>
@@ -668,7 +725,7 @@ footer {
         <div class="sec-head">
           <h2 id="note-title">合规与口径说明</h2>
         </div>
-        <p class="disclaimer">资料取自交易所公开的基金份额及公开市场行情，按收盘日期整理。各方向按板块样本汇总，仅比较期初和期末均有记录且期间未发生份额折算的样本。近 5 日和近 20 日按市场交易日计算。净申赎金额按每日份额变动结合当日行情估算。若个别基金中途缺档，按恢复披露时的行情估算自上次披露以来的变动。分位使用各板块样本齐备的日期。样本份额变化反映相关基金的综合申赎情况，不指向、亦不推断任何特定机构或账户的买卖行为；过往数据不预示未来表现，仅供参考，不构成任何投资建议或操作引导。</p>
+        <p class="disclaimer">资料取自交易所公开的基金份额及公开市场行情，按收盘日期整理。各方向按板块样本汇总，仅比较期初和期末均有记录且期间未发生份额折算的样本。近 5 日和近 20 日按市场交易日计算。净申赎金额按每日份额变动结合当日行情估算。若个别基金中途缺档，按恢复披露时的行情估算自上次披露以来的变动。三板块历史份额分位已对历史上发生过拆分或合并的样本作复权对齐，使用各板块样本齐备的日期，并与同期指数价格分位并列对照以区分资金水位与行情位置。样本份额变化反映相关基金的综合申赎情况，不指向、亦不推断任何特定机构或账户的买卖行为；过往数据不预示未来表现，仅供参考，不构成任何投资建议或操作引导。</p>
       </section>
     </div>
   </main>
